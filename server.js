@@ -23,6 +23,8 @@ const User = mongoose.model('User', new mongoose.Schema({
   plan: { type: String, default: 'free' },
   lsSubscriptionId: { type: String, index: true }, lsVariant: String,
   subStatus: String, subRenewsAt: Date, subEndsAt: Date,
+  name: String, role: String, appCount: String, category: String, platforms: [String], source: String, goal: String, marketing: Boolean, termsAt: Date,
+  tokenVersion: { type: Number, default: 0 }, resetHash: String, resetExpires: Date,
 }, { timestamps: true }));
 const Generation = mongoose.model('Generation', new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
@@ -37,6 +39,7 @@ const hasSub = u => ['active', 'on_trial', 'past_due', 'paused'].includes(u.subS
 const subInfo = u => ({ status: u.subStatus || null, renewsAt: u.subRenewsAt || null, endsAt: u.subEndsAt || null });
 
 const app = express();
+app.set('trust proxy', 1); // behind Railway/Cloudflare: use the real client IP for rate limits (use 2 if Cloudflare proxy is on)
 
 // ---- Lemon Squeezy webhook (raw body needed for signature) ----
 app.post('/api/webhooks/lemonsqueezy', express.raw({ type: '*/*' }), async (req, res) => {
@@ -102,33 +105,80 @@ app.post('/api/webhooks/lemonsqueezy', express.raw({ type: '*/*' }), async (req,
 
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/', rateLimit({ windowMs: 60_000, max: 60 }));
+app.use('/api/auth/', rateLimit({ windowMs: 15 * 60_000, max: 40, standardHeaders: true, legacyHeaders: false }));
+const strict = rateLimit({ windowMs: 15 * 60_000, max: 10, standardHeaders: true, legacyHeaders: false }); // password-sensitive routes
+// ---- SEO: robots.txt and sitemap.xml (built from BASE_URL) ----
+const PUBLIC_PAGES = [['/', 'weekly', '1.0'], ['/legal.html', 'yearly', '0.3']]; // add new public pages (blog, features...) here
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /generated/\n\nSitemap: ${E.BASE_URL}/sitemap.xml\n`));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  PUBLIC_PAGES.map(([p, f, pr]) => `  <url><loc>${E.BASE_URL}${p}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`).join('\n') + `\n</urlset>\n`));
 app.use('/generated', express.static(path.join(__dirname, 'generated')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---- Auth ----
-const sign = u => jwt.sign({ id: u._id }, E.JWT_SECRET, { expiresIn: '30d' });
+const sign = u => jwt.sign({ id: u._id, v: u.tokenVersion || 0 }, E.JWT_SECRET, { expiresIn: '30d' }); // v: password change logs out other devices
 const auth = async (req, res, next) => {
   try {
-    const { id } = jwt.verify((req.get('Authorization') || '').replace('Bearer ', ''), E.JWT_SECRET);
-    req.user = await User.findById(id); if (!req.user) throw 0; next();
+    const { id, v } = jwt.verify((req.get('Authorization') || '').replace('Bearer ', ''), E.JWT_SECRET);
+    req.user = await User.findById(id); if (!req.user || (req.user.tokenVersion || 0) !== (v || 0)) throw 0; next();
   } catch { res.status(401).json({ error: 'Please sign in.' }); }
 };
-const pub = u => ({ id: u._id, email: u.email, credits: u.credits, plan: u.plan, hasSub: hasSub(u), sub: subInfo(u) });
+const pub = u => ({ id: u._id, name: u.name || '', email: u.email, credits: u.credits, plan: u.plan, hasSub: hasSub(u), sub: subInfo(u) });
 
+const ENUM = {
+  role: ['indie', 'studio', 'marketer', 'founder', 'other'], appCount: ['1', '2-5', '6+'],
+  category: ['games', 'productivity', 'health', 'photo', 'lifestyle', 'finance', 'education', 'ai', 'social', 'other'],
+  source: ['google', 'tiktok', 'instagram', 'x', 'youtube', 'friend', 'other'], goal: ['installs', 'revenue', 'launch', 'time'],
+};
 app.post('/api/auth/register', async (req, res) => {
-  const { email, password } = req.body;
-  if (!/^\S+@\S+\.\S+$/.test(email || '') || (password || '').length < 8)
-    return res.status(400).json({ error: 'Use a valid email and a password of 8+ characters.' });
+  const b = req.body, email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 60);
+  const ok = k => ENUM[k].includes(b[k]);
+  if (!name || !/^\S+@\S+\.\S+$/.test(email) || String(b.password || '').length < 8)
+    return res.status(400).json({ error: 'Add your name, a valid email and a password of 8+ characters.' });
+  const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter(p => ['tiktok', 'instagram', 'x', 'other'].includes(p));
+  if (!ok('role') || !ok('appCount') || !ok('category') || !ok('source') || !platforms.length)
+    return res.status(400).json({ error: 'Please answer all the questions about you.' });
+  if (b.terms !== true) return res.status(400).json({ error: 'Please accept the Terms and Privacy Policy.' });
   try {
-    const u = await User.create({ email, password: await bcrypt.hash(password, 12) });
-    sendMail(u.email, T.welcome()); // welcome email
+    const u = await User.create({ email, name, password: await bcrypt.hash(String(b.password), 12), role: b.role, appCount: b.appCount, category: b.category,
+      platforms, source: b.source, goal: ok('goal') ? b.goal : undefined, marketing: b.marketing === true, termsAt: new Date() });
+    sendMail(u.email, T.welcome({ name })); // welcome email
     res.json({ token: sign(u), user: pub(u) });
-  } catch { res.status(409).json({ error: 'That email is already registered.' }); }
+  } catch { res.status(409).json({ error: 'That email is already registered. Try signing in.' }); }
 });
 app.post('/api/auth/login', async (req, res) => {
-  const u = await User.findOne({ email: (req.body.email || '').toLowerCase() });
+  const u = await User.findOne({ email: String(req.body.email || '').trim().toLowerCase() });
   if (!u || !(await bcrypt.compare(req.body.password || '', u.password))) return res.status(401).json({ error: 'Wrong email or password.' });
   res.json({ token: sign(u), user: pub(u) });
+});
+
+// ---- Password reset by email, and password change ----
+const sha = x => crypto.createHash('sha256').update(String(x)).digest('hex');
+app.post('/api/auth/forgot', strict, async (req, res) => {
+  const u = await User.findOne({ email: String(req.body.email || '').trim().toLowerCase() });
+  if (u) {
+    const raw = crypto.randomBytes(32).toString('hex'); // only the hash is stored
+    u.resetHash = sha(raw); u.resetExpires = new Date(Date.now() + 60 * 60 * 1000); await u.save();
+    sendMail(u.email, T.resetPassword({ url: `${E.BASE_URL}/auth.html?mode=reset&token=${raw}` }));
+  }
+  res.json({ ok: true }); // same answer whether or not the email exists
+});
+app.post('/api/auth/reset', strict, async (req, res) => {
+  const password = String(req.body.password || '');
+  if (password.length < 8) return res.status(400).json({ error: 'Use a password of 8+ characters.' });
+  const u = await User.findOne({ resetHash: sha(req.body.token || ''), resetExpires: { $gt: new Date() } });
+  if (!u) return res.status(400).json({ error: 'This reset link is invalid or has expired. Please request a new one.' });
+  u.password = await bcrypt.hash(password, 12); u.tokenVersion = (u.tokenVersion || 0) + 1; u.resetHash = undefined; u.resetExpires = undefined;
+  await u.save(); sendMail(u.email, T.passwordChanged());
+  res.json({ token: sign(u), user: pub(u) });
+});
+app.post('/api/account/password', auth, strict, async (req, res) => {
+  const next = String(req.body.next || '');
+  if (next.length < 8) return res.status(400).json({ error: 'Use a new password of 8+ characters.' });
+  if (!(await bcrypt.compare(String(req.body.current || ''), req.user.password))) return res.status(400).json({ error: 'Your current password is wrong.' });
+  req.user.password = await bcrypt.hash(next, 12); req.user.tokenVersion = (req.user.tokenVersion || 0) + 1;
+  await req.user.save(); sendMail(req.user.email, T.passwordChanged());
+  res.json({ token: sign(req.user) }); // other devices are signed out
 });
 app.get('/api/me', auth, (req, res) => res.json(pub(req.user)));
 

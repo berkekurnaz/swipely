@@ -4,6 +4,17 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AppCarousel — Carousel ads for your app, made in a minute</title>
 <meta name="description" content="Paste your app link, pick a style, and get a swipe-ready carousel for TikTok, Instagram and X.">
+<link rel="canonical" href="https://appcarousel.site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AppCarousel">
+<meta property="og:title" content="AppCarousel | AI Carousel Maker for App Promotion">
+<meta property="og:description" content="Turn your app link into scroll-stopping carousels and hook posts for TikTok, Instagram and X.">
+<meta property="og:url" content="https://appcarousel.site/">
+<meta property="og:image" content="https://appcarousel.site/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppCarousel","applicationCategory":"MultimediaApplication","operatingSystem":"Web","description":"AI tool that turns an App Store or Google Play link into ready-to-post carousels and hook posts.","url":"https://appcarousel.site/","offers":{"@type":"Offer","price":"19","priceCurrency":"USD"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +130,8 @@ footer a{margin:0 6px}.k{position:relative;overflow:hidden;border-radius:24px;pa
 .btn.go:after{content:"→";margin-left:8px;display:inline-block;transition:transform .2s}.btn.go:hover:after{transform:translateX(4px)}
 .pl3>div,.app,.rail .k,.hooks .k{transition:transform .25s,box-shadow .25s}
 .pl3>div:hover,.app:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(40,20,140,.4)}.rail .k:hover,.hooks .k:hover{transform:translateY(-6px) rotate(-1deg)}
+.s{width:320px;height:400px;overflow:hidden}
+.s .sf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;user-select:none}
 </style></head><body>
 <div class="wrap"><nav><a class="logo" href="#">App<i>Carousel</i></a><span class="nl"><a href="#how">How it works</a><a href="#examples">Examples</a><a href="#showcase">Apps</a><a href="#pricing">Pricing</a><a class="btn" href="/app.html">Sign in</a></span></nav>
 <header class="hero">
@@ -262,4 +275,6 @@ const SAMPLE_DATA=true; // set to false once these are real customer results
 const GROWTH=[{label:'Monthly installs',value:'+128%',note:'90 days after posting weekly',pts:[3,4,4,6,8,9,13]},{label:'Monthly revenue',value:'+94%',note:'same apps, same period',pts:[5,5,6,7,8,10,12]}];
 GROWTH.forEach((g,i)=>{const mx=Math.max(...g.pts),mn=Math.min(...g.pts),p=g.pts.map((v,k)=>`${(k/(g.pts.length-1)*100).toFixed(1)},${(26-(v-mn)/(mx-mn||1)*24).toFixed(1)}`).join(' ');
 document.getElementById('g'+(i+1)).innerHTML=`${SAMPLE_DATA?'<span class="tag">Sample</span>':''}<small>${g.label}</small><b>${g.value}</b><svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><em>${g.note}</em>`});
+const HERO_IMGS=['rsm1','rsm6','rsm11','rsm2','rsm7']; // file names in public/img/, one per hero slide
+document.querySelectorAll('.s').forEach((c,i)=>{const n=HERO_IMGS[i];if(!n)return;const im=new Image();im.className='sf';im.alt=`Example carousel slide ${i+1} made with AppCarousel`;im.decoding='async';im.draggable=false;im.onload=()=>c.append(im);im.src=`img/${n}.webp`});
 </script></body></html>

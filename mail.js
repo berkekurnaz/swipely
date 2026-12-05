@@ -50,7 +50,7 @@ const m = (subject, o) => ({ subject, ...layout(o) });
 const app = url('/app.html');
 
 const T = {
-  welcome: () => m('Welcome to AppCarousel', { pre: 'Your account is ready. Here is how to make your first carousel.', title: 'Welcome aboard.',
+  welcome: ({ name } = {}) => m('Welcome to AppCarousel', { pre: 'Your account is ready. Here is how to make your first carousel.', title: name ? `Welcome aboard, ${esc(name)}.` : 'Welcome aboard.',
     intro: 'Thanks for joining <b>AppCarousel</b>. Turn any App Store or Google Play link into ready-to-post carousels and hook posts for TikTok, Instagram and X.',
     body: steps([['Choose a plan or credit pack', 'One credit makes one image.'], ['Paste your app link', 'We read your listing and write the copy for you.'], ['Download and post', 'Every image comes out in the right ratio for the feed.']]),
     cta: 'Choose your plan', href: app, small: 'Your account starts with 0 credits, so pick a plan or credit pack to begin.' }),
@@ -68,6 +68,12 @@ const T = {
   cancelled: ({ endsAt }) => m('Your subscription is cancelled', { pre: `You keep access until ${day(endsAt)}.`, title: 'Your subscription is cancelled.',
     intro: `You will keep access and your remaining credits until <b>${day(endsAt)}</b>. Changed your mind? You can resume your plan any time before then.`,
     cta: 'Resume my plan', href: app, small: 'Credits you already have stay in your account.' }),
+  resetPassword: ({ url: link }) => m('Reset your AppCarousel password', { pre: 'This link works for one hour.', title: 'Reset your password.',
+    intro: 'We received a request to reset the password for your account. The link below works for <b>one hour</b>.',
+    cta: 'Choose a new password', href: link, small: 'If you did not ask for this, you can ignore this email. Your password will not change.' }),
+  passwordChanged: () => m('Your AppCarousel password was changed', { pre: 'If this was not you, reset it right away.', title: 'Your password was changed.',
+    intro: 'The password for your AppCarousel account was just changed. If this was you, there is nothing else to do and you can ignore this email.',
+    cta: 'This was not me', href: url('/auth.html?mode=forgot'), small: 'If you did not make this change, reset your password now and reply to this email so we can help.' }),
   paymentFailed: () => m('We could not process your payment', { pre: 'Update your payment method to keep your plan active.', title: 'We could not process your payment.',
     intro: 'Your latest payment did not go through. Please update your payment method so your plan stays active.',
     cta: 'Update payment method', href: app, small: 'Open Credits &amp; plan and choose Manage subscription.' }),

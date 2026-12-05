@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AppCarousel — Your carousels</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +47,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 
 <main id="dash" hidden>
  <div class="banner" id="paid" hidden>Payment received. Your credits will appear in a moment.</div>
- <div class="tabs" role="tablist"><button role="tab" data-t="create" aria-selected="true">Create</button><button role="tab" data-t="history" aria-selected="false">My carousels</button><button role="tab" data-t="billing" aria-selected="false">Credits &amp; plan</button></div>
+ <div class="tabs" role="tablist"><button role="tab" data-t="create" aria-selected="true">Create</button><button role="tab" data-t="history" aria-selected="false">My carousels</button><button role="tab" data-t="billing" aria-selected="false">Credits &amp; plan</button><button role="tab" data-t="account" aria-selected="false">Account</button></div>
 
  <section id="t-create" class="box"><div class="banner" id="nocr" hidden>You have no credits yet. <a href="#" id="gob" style="text-decoration:underline">Choose a plan or credit pack</a> to start creating.</div><h2>New carousel</h2>
   <label for="url">App Store or Google Play link</label><input id="url" type="url" placeholder="https://apps.apple.com/app/...">
@@ -64,6 +64,13 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 
  <section id="t-history" hidden><div class="hist" id="hl"></div></section>
 
+ <section id="t-account" hidden class="box"><h2>Account</h2><p class="mute" id="acE" style="margin:6px 0 20px"></p>
+  <h3>Change password</h3>
+  <label for="cp0">Current password</label><input id="cp0" type="password" autocomplete="current-password">
+  <label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  <label for="cp2">Confirm new password</label><input id="cp2" type="password" autocomplete="new-password">
+  <div class="err" id="cpE" role="alert"></div><button class="btn" id="cpB" style="margin-top:12px">Update password</button>
+  <p class="mute" style="margin-top:14px">Forgot your current password? Sign out and use “Forgot password” on the sign-in page. Changing your password signs you out on other devices.</p></section>
  <section id="t-billing" hidden class="box"><h2>Your plan</h2><p class="mute" id="pl" style="margin:6px 0 20px"></p>
   <div id="subBox" class="subcard" hidden><div><b id="subT"></b><div class="mute" id="subD"></div></div>
    <div class="row"><button class="btn" id="subManage">Manage subscription</button><button class="btn alt" id="subCancel">Cancel subscription</button><button class="btn" id="subResume" hidden>Resume subscription</button></div><div class="err" id="subMsg" role="alert"></div></div>
@@ -93,17 +100,18 @@ $('#ab').onclick=async()=>{const b=$('#ab');b.disabled=true;$('#ae').textContent
  try{const j=await api('/auth/'+(mode==='up'?'register':'login'),{email:$('#em').value,password:$('#pw').value});T=j.token;localStorage.setItem('token',T);await show()}
  catch(e){$('#ae').textContent=e.message}b.disabled=false};
 ['#em','#pw'].forEach(s=>$(s).addEventListener('keydown',e=>e.key==='Enter'&&$('#ab').click()));
-function setUser(u){U=u;$('#cr').textContent=u.credits+' credits';$('#nocr').hidden=u.credits>0;renderSub(u)}
+function setUser(u){U=u;$('#cr').textContent=u.credits+' credits';$('#nocr').hidden=u.credits>0;renderSub(u);$('#acE').textContent=(u.name?u.name+' · ':'')+u.email}
 const fmtD=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
 function renderSub(u){const s=u.sub||{},live=!!u.hasSub,can=s.status==='cancelled';
  $('#subBox').hidden=!live;$('#planBtns').hidden=live;$('#subCancel').hidden=!live||can;$('#subResume').hidden=!can;
  $('#pl').textContent=live?(can?'Your subscription is cancelled.':`You are on Pro (${u.plan}).`):'No active plan. Subscribe for a monthly credit allowance, or buy a credit pack.';
  $('#subT').textContent=live?`Pro ${u.plan}`:'';
  $('#subD').textContent=live?(can?`Access until ${fmtD(s.endsAt)}. You keep your credits.`:s.status==='past_due'?'Your last payment failed. Open Manage subscription to update your card.':`Renews on ${fmtD(s.renewsAt)}.`):''}
-async function show(){authUI();if(!T){$('#authV').hidden=false;$('#dash').hidden=true;$('#bar').hidden=true;return}
+async function show(){if(!T){location.replace('/auth.html'+location.search);return}authUI();if(!T){$('#authV').hidden=false;$('#dash').hidden=true;$('#bar').hidden=true;return}
  try{setUser(await api('/me'))}catch{return}$('#authV').hidden=true;$('#dash').hidden=false;$('#bar').hidden=false;
+ if(q.get('welcome')){history.replaceState(null,'','/app.html');tab('billing')}
  const next=q.get('next');if(next){history.replaceState(null,'','/app.html');buy(next)}}
-function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['create','history','billing'].forEach(x=>$('#t-'+x).hidden=x!==t);if(t==='history')hist()}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['create','history','billing','account'].forEach(x=>$('#t-'+x).hidden=x!==t);if(t==='history')hist()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 async function buy(p){try{location.href=(await api('/checkout',{product:p})).url}catch(e){alert(e.message)}}
 document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
@@ -121,6 +129,10 @@ const subCall=async(path,btn)=>{$('#subMsg').textContent='';btn.disabled=true;tr
 $('#subManage').onclick=async e=>{const j=await subCall('/subscription/portal',e.target);if(j)window.open(j.url,'_blank','noopener')};
 $('#subCancel').onclick=async e=>{if(!confirm(`Cancel your subscription? You keep access and your credits${U.sub&&U.sub.renewsAt?' until '+fmtD(U.sub.renewsAt):' until the end of the paid period'}.`))return;const j=await subCall('/subscription/cancel',e.target);if(j)setUser(j)};
 $('#subResume').onclick=async e=>{const j=await subCall('/subscription/resume',e.target);if(j)setUser(j)};
+$('#cpB').onclick=async e=>{const m=$('#cpE'),b=e.target;m.style.color='';m.textContent='';
+ if($('#cp1').value.length<8)return m.textContent='Use a new password of at least 8 characters.';if($('#cp1').value!==$('#cp2').value)return m.textContent='The new passwords do not match.';
+ b.disabled=true;try{const j=await api('/account/password',{current:$('#cp0').value,next:$('#cp1').value});T=j.token;localStorage.setItem('token',T);['cp0','cp1','cp2'].forEach(i=>$('#'+i).value='');m.style.color='#16a34a';m.textContent='Password updated. We emailed you a confirmation.'}
+ catch(x){m.textContent=x.message}b.disabled=false};
 document.addEventListener('click',e=>{if(e.target.id==='gob'){e.preventDefault();tab('billing')}});
 show();
 </script></body></html>
