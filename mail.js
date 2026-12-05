@@ -6,8 +6,16 @@ const transport = E.SMTP_HOST ? require('nodemailer').createTransport({
 
 async function sendMail(to, m) { // never throws: a failed email must not break a purchase
   try {
+    const from = E.MAIL_FROM || 'AppCarousel <no-reply@localhost>';
+    if (E.RESEND_API_KEY) { // HTTPS API: works on hosts that block SMTP ports (e.g. Railway Hobby)
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST',
+        headers: { Authorization: `Bearer ${E.RESEND_API_KEY.trim()}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to, subject: m.subject, html: m.html, text: m.text, reply_to: E.SUPPORT_EMAIL || undefined }) });
+      if (!r.ok) console.error('[mail] Resend error', r.status, await r.text());
+      return;
+    }
     if (!transport) return console.log(`[mail:dev] to ${to} | ${m.subject}\n${m.text}\n`);
-    await transport.sendMail({ from: E.MAIL_FROM || 'AppCarousel <no-reply@localhost>', to, replyTo: E.SUPPORT_EMAIL || undefined, subject: m.subject, html: m.html, text: m.text });
+    await transport.sendMail({ from, to, replyTo: E.SUPPORT_EMAIL || undefined, subject: m.subject, html: m.html, text: m.text });
   } catch (e) { console.error('[mail] failed', to, e.message); }
 }
 
