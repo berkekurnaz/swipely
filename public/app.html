@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AppCarousel — Your carousels</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ff;--ink:#1a1446;--mute:#5d5890;--violet:#5b3df5;--coral:#ff5c8a;--lemon:#ffe14d;--card:#fff;--line:#dcd7ff}
+@media (prefers-color-scheme:dark){:root{--bg:#120e33;--ink:#f1eeff;--mute:#a9a3d9;--card:#1d1850;--line:#352e7a}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;line-height:1.05}
+a{color:inherit}.wrap{max-width:1000px;margin:auto;padding:0 20px}[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;text-decoration:none}.logo i{color:var(--coral);font-style:normal}
+.btn{display:inline-block;background:var(--violet);color:#fff;padding:12px 22px;border-radius:999px;font:700 16px 'DM Sans';text-decoration:none;border:0;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.auth{max-width:440px;margin:40px auto}.auth h1{font-size:40px;margin-bottom:6px}.auth .btn{width:100%;margin-top:22px}
+.err{color:var(--coral);font-weight:700;margin-top:12px;min-height:1.5em}.mute{color:var(--mute)}
+.credits{background:var(--lemon);color:#1a1446;font-weight:700;padding:8px 16px;border-radius:999px}
+.tabs{display:flex;gap:6px;margin:10px 0 24px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--mute);font:700 16px 'DM Sans';padding:12px 18px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--violet)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{position:relative}.chip input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+.chip span{display:block;padding:10px 16px;border:2px solid var(--line);border-radius:999px;font-weight:700}
+.chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip input:focus-visible+span{outline:3px solid var(--coral)}
+.out{display:flex;gap:14px;overflow-x:auto;padding:6px 0 12px;scroll-snap-type:x mandatory}
+.out figure{flex:0 0 220px;scroll-snap-align:start}.out img{width:100%;border-radius:16px;border:2px solid var(--line);display:block}
+.out a{display:block;text-align:center;margin-top:6px;font-weight:700;font-size:14px}
+.hist{display:grid;gap:16px}.hist .box{padding:20px}.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.packs button{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:18px;font:700 16px 'DM Sans';color:var(--ink);cursor:pointer}
+.packs button:hover{border-color:var(--violet)}.banner{background:var(--violet);color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:16px;font-weight:700}
+@media(max-width:700px){.grid2,.packs{grid-template-columns:1fr}}
+.subcard{display:grid;gap:14px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:20px}
+</style></head><body><div class="wrap">
+<div class="top"><a class="logo" href="/">App<i>Carousel</i></a><div class="row" id="bar" hidden><span class="credits" id="cr"></span><button class="btn alt" id="out">Sign out</button></div></div>
+
+<main id="authV" class="auth box" hidden>
+ <h1 id="at">Welcome back</h1><p class="mute" id="as">Sign in to keep creating.</p>
+ <label for="em">Email</label><input id="em" type="email" autocomplete="email">
+ <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+ <div class="err" id="ae" role="alert"></div><button class="btn" id="ab">Sign in</button>
+ <p class="mute" style="margin-top:16px;text-align:center"><span id="aq">New here?</span> <a href="#" id="asw">Create an account</a></p>
+</main>
+
+<main id="dash" hidden>
+ <div class="banner" id="paid" hidden>Payment received. Your credits will appear in a moment.</div>
+ <div class="tabs" role="tablist"><button role="tab" data-t="create" aria-selected="true">Create</button><button role="tab" data-t="history" aria-selected="false">My carousels</button><button role="tab" data-t="billing" aria-selected="false">Credits &amp; plan</button></div>
+
+ <section id="t-create" class="box"><div class="banner" id="nocr" hidden>You have no credits yet. <a href="#" id="gob" style="text-decoration:underline">Choose a plan or credit pack</a> to start creating.</div><h2>New carousel</h2>
+  <label for="url">App Store or Google Play link</label><input id="url" type="url" placeholder="https://apps.apple.com/app/...">
+  <label>Format</label><div class="row" id="fmt"></div>
+  <div id="angleW" hidden><label for="angle">Hook angle</label><select id="angle"></select></div>
+  <label>Platform</label><div class="row" id="plat"></div>
+  <div class="grid2"><div><label for="style">Style</label><select id="style"></select></div><div><label for="tone">Tone</label><select id="tone"></select></div>
+  <div><label for="slides" id="slL">Slides</label><select id="slides"></select></div><div><label for="color">Brand color (optional)</label><input id="color" placeholder="e.g. #5b3df5 or deep purple"></div></div>
+  <label for="extra">Anything else? (optional)</label><textarea id="extra" rows="2" placeholder="Mention the free trial, use a travel theme..."></textarea>
+  <div class="err" id="ge" role="alert"></div>
+  <button class="btn" id="gen" style="margin-top:10px">Generate carousel</button> <span class="mute" id="cost"></span>
+  <div id="res" style="margin-top:26px" hidden><h3 style="margin-bottom:10px">Your carousel</h3><div class="out" id="resi"></div><p class="mute" id="resn"></p></div>
+ </section>
+
+ <section id="t-history" hidden><div class="hist" id="hl"></div></section>
+
+ <section id="t-billing" hidden class="box"><h2>Your plan</h2><p class="mute" id="pl" style="margin:6px 0 20px"></p>
+  <div id="subBox" class="subcard" hidden><div><b id="subT"></b><div class="mute" id="subD"></div></div>
+   <div class="row"><button class="btn" id="subManage">Manage subscription</button><button class="btn alt" id="subCancel">Cancel subscription</button><button class="btn" id="subResume" hidden>Resume subscription</button></div><div class="err" id="subMsg" role="alert"></div></div>
+  <div class="row" id="planBtns"><button class="btn" data-buy="monthly">Pro monthly · 100 credits</button><button class="btn alt" data-buy="yearly">Pro yearly · 1000 credits</button></div>
+  <h3 style="margin-top:30px">Top up credits</h3><div class="packs"><button data-buy="pack10">10 credits</button><button data-buy="pack50">50 credits</button><button data-buy="pack100">100 credits</button></div>
+  <p class="mute" style="margin-top:18px">Payments are handled by Lemon Squeezy. You can cancel any time and keep access until the end of the paid period. Credit packs can be bought at any time, even with a plan.</p></section>
+</main></div>
+<script>
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);let T=localStorage.getItem('token'),mode=q.get('mode')==='signup'?'up':'in',U;
+async function api(p,body){const r=await fetch('/api'+p,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(T?{Authorization:'Bearer '+T}:{})},body:body&&JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(r.status===401&&T&&p!=='/auth/login'){logout();throw new Error(j.error)}if(!r.ok)throw new Error(j.error||'Something went wrong.');return j}
+function logout(){localStorage.removeItem('token');T=null;show()}$('#out').onclick=logout;
+const opts=(el,a)=>el.innerHTML=a.map(v=>`<option>${v}</option>`).join('');
+opts($('#style'),['clean-minimal','bold-gradient','playful-3d','dark-neon','editorial','glassmorphism']);opts($('#tone'),['friendly','professional','hype','witty']);
+opts($('#slides'),[3,4,5,6,7]);$('#slides').value=5;
+$('#plat').innerHTML=[['instagram','Instagram 4:5'],['tiktok','TikTok 9:16'],['twitter','X 16:9']].map(([v,l],i)=>`<label class="chip" style="margin:0"><input type="radio" name="platform" value="${v}" ${i?'':'checked'}><span>${l}</span></label>`).join('');
+$('#fmt').innerHTML=[['carousel','Carousel'],['hook','Hook post']].map(([v,l],i)=>`<label class="chip" style="margin:0"><input type="radio" name="format" value="${v}" ${i?'':'checked'}><span>${l}</span></label>`).join('');
+$('#angle').innerHTML=[['mix','Mix of angles'],['question','Curious question'],['pov','POV line'],['bold','Bold claim'],['pain','Pain point'],['stop','Stop scrolling']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const fmt=()=>document.querySelector('[name=format]:checked').value;
+function fmtUI(){const h=fmt()==='hook';$('#angleW').hidden=!h;$('#slL').textContent=h?'Variants':'Slides';opts($('#slides'),h?[1,2,3,4,5]:[3,4,5,6,7]);$('#slides').value=h?1:5;$('#gen').textContent=h?'Generate hook':'Generate carousel';cost()}
+const cost=()=>$('#cost').textContent=`Costs ${$('#slides').value} credit${$('#slides').value>1?'s':''}`;$('#slides').onchange=cost;cost();
+document.querySelectorAll('[name=format]').forEach(r=>r.onchange=fmtUI);
+function authUI(){const up=mode==='up';$('#at').textContent=up?'Create your account':'Welcome back';$('#as').textContent=up?'Create an account, then pick a plan or credit pack to start.':'Sign in to keep creating.';
+ $('#ab').textContent=up?'Create account':'Sign in';$('#aq').textContent=up?'Already have an account?':'New here?';$('#asw').textContent=up?'Sign in':'Create an account';$('#pw').autocomplete=up?'new-password':'current-password';$('#ae').textContent=''}
+$('#asw').onclick=e=>{e.preventDefault();mode=mode==='up'?'in':'up';authUI()};
+$('#ab').onclick=async()=>{const b=$('#ab');b.disabled=true;$('#ae').textContent='';
+ try{const j=await api('/auth/'+(mode==='up'?'register':'login'),{email:$('#em').value,password:$('#pw').value});T=j.token;localStorage.setItem('token',T);await show()}
+ catch(e){$('#ae').textContent=e.message}b.disabled=false};
+['#em','#pw'].forEach(s=>$(s).addEventListener('keydown',e=>e.key==='Enter'&&$('#ab').click()));
+function setUser(u){U=u;$('#cr').textContent=u.credits+' credits';$('#nocr').hidden=u.credits>0;renderSub(u)}
+const fmtD=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
+function renderSub(u){const s=u.sub||{},live=!!u.hasSub,can=s.status==='cancelled';
+ $('#subBox').hidden=!live;$('#planBtns').hidden=live;$('#subCancel').hidden=!live||can;$('#subResume').hidden=!can;
+ $('#pl').textContent=live?(can?'Your subscription is cancelled.':`You are on Pro (${u.plan}).`):'No active plan. Subscribe for a monthly credit allowance, or buy a credit pack.';
+ $('#subT').textContent=live?`Pro ${u.plan}`:'';
+ $('#subD').textContent=live?(can?`Access until ${fmtD(s.endsAt)}. You keep your credits.`:s.status==='past_due'?'Your last payment failed. Open Manage subscription to update your card.':`Renews on ${fmtD(s.renewsAt)}.`):''}
+async function show(){authUI();if(!T){$('#authV').hidden=false;$('#dash').hidden=true;$('#bar').hidden=true;return}
+ try{setUser(await api('/me'))}catch{return}$('#authV').hidden=true;$('#dash').hidden=false;$('#bar').hidden=false;
+ const next=q.get('next');if(next){history.replaceState(null,'','/app.html');buy(next)}}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['create','history','billing'].forEach(x=>$('#t-'+x).hidden=x!==t);if(t==='history')hist()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+async function buy(p){try{location.href=(await api('/checkout',{product:p})).url}catch(e){alert(e.message)}}
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+const imgs=a=>a.map((s,i)=>`<figure><img src="${s}" alt="Slide ${i+1}" loading="lazy"><a href="${s}" download="appcarousel-slide-${i+1}.png">Download slide ${i+1}</a></figure>`).join('');
+$('#gen').onclick=async()=>{const b=$('#gen');$('#ge').textContent='';if(!$('#url').value){$('#ge').textContent='Paste your app link first.';return}
+ b.disabled=true;b.textContent='Designing your slides… about a minute';
+ try{const j=await api('/generate',{url:$('#url').value,platform:document.querySelector('[name=platform]:checked').value,style:$('#style').value,tone:$('#tone').value,format:fmt(),angle:$('#angle').value,slides:+$('#slides').value,color:$('#color').value,extra:$('#extra').value});
+  $('#res').hidden=false;$('#resi').innerHTML=imgs(j.images);$('#resn').textContent=j.refunded?`${j.refunded} slide(s) failed and were refunded.`:'';$('#cr').textContent=j.credits+' credits'}
+ catch(e){$('#ge').textContent=e.message}b.disabled=false;fmtUI()};
+async function hist(){const l=$('#hl');l.innerHTML='<p class="mute">Loading…</p>';
+ try{const g=(await api('/generations')).filter(x=>x.images.length);l.innerHTML=g.length?g.map(x=>`<div class="box"><h3>${(x.app.name||x.app.url).replace(/</g,'&lt;')}</h3><p class="mute" style="margin:4px 0 12px">${new Date(x.createdAt).toLocaleDateString()} · ${x.options.format||'carousel'} · ${x.options.platform} · ${x.options.style}</p><div class="out">${imgs(x.images)}</div></div>`).join(''):'<div class="box"><h3>No carousels yet</h3><p class="mute">Paste an app link in Create to make your first one.</p></div>'}
+ catch(e){l.textContent=e.message}}
+if(q.get('paid')){$('#paid').hidden=false;let n=0;const t=setInterval(async()=>{try{setUser(await api('/me'))}catch{}if(++n>6)clearInterval(t)},3000)}
+const subCall=async(path,btn)=>{$('#subMsg').textContent='';btn.disabled=true;try{return await api(path,{})}catch(e){$('#subMsg').textContent=e.message}finally{btn.disabled=false}};
+$('#subManage').onclick=async e=>{const j=await subCall('/subscription/portal',e.target);if(j)window.open(j.url,'_blank','noopener')};
+$('#subCancel').onclick=async e=>{if(!confirm(`Cancel your subscription? You keep access and your credits${U.sub&&U.sub.renewsAt?' until '+fmtD(U.sub.renewsAt):' until the end of the paid period'}.`))return;const j=await subCall('/subscription/cancel',e.target);if(j)setUser(j)};
+$('#subResume').onclick=async e=>{const j=await subCall('/subscription/resume',e.target);if(j)setUser(j)};
+document.addEventListener('click',e=>{if(e.target.id==='gob'){e.preventDefault();tab('billing')}});
+show();
+</script></body></html>

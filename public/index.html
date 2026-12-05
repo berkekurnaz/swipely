@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AppCarousel — Carousel ads for your app, made in a minute</title>
+<meta name="description" content="Paste your app link, pick a style, and get a swipe-ready carousel for TikTok, Instagram and X.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ff;--ink:#1a1446;--mute:#5d5890;--violet:#5b3df5;--coral:#ff5c8a;--lemon:#ffe14d;--card:#fff;--line:#dcd7ff}
+@media (prefers-color-scheme:dark){:root{--bg:#120e33;--ink:#f1eeff;--mute:#a9a3d9;--card:#1d1850;--line:#352e7a}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 'DM Sans',system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;line-height:1.02}
+a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-size:26px;font-weight:800;text-decoration:none}.logo i{color:var(--coral);font-style:normal}
+.btn{display:inline-block;background:var(--violet);color:#fff;padding:14px 26px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:700;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:48px 0 90px}
+h1{font-size:clamp(44px,6.4vw,84px);font-weight:800}
+.hero p{font-size:20px;color:var(--mute);max-width:30em;margin:22px 0 30px}.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero small{display:block;margin-top:16px;color:var(--mute)}
+/* the memorable thing: a carousel you can actually swipe */
+.deck{position:relative;height:520px;display:grid;place-items:center;cursor:grab;user-select:none;touch-action:pan-y}
+.s{position:absolute;width:290px;height:464px;border-radius:30px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 30px 60px -20px rgba(40,20,140,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s;font-family:'Bricolage Grotesque';font-weight:800;font-size:34px;line-height:1.05;letter-spacing:-.03em}
+.s span{font:500 15px 'DM Sans';opacity:.85;letter-spacing:0}
+.s:nth-child(1){background:linear-gradient(160deg,#5b3df5,#ff5c8a)}.s:nth-child(2){background:linear-gradient(160deg,#ff5c8a,#ff9a5c)}
+.s:nth-child(3){background:linear-gradient(160deg,#17b890,#5b3df5)}.s:nth-child(4){background:#1a1446;color:var(--lemon)}.s:nth-child(5){background:var(--lemon);color:#1a1446}
+.dots{position:absolute;bottom:0;display:flex;gap:8px}.dots b{width:8px;height:8px;border-radius:9px;background:var(--line);transition:.3s}.dots b.on{width:26px;background:var(--violet)}
+section{padding:80px 0}h2{font-size:clamp(34px,4.5vw,56px);font-weight:800;max-width:14em}
+.sub{color:var(--mute);margin:14px 0 40px;max-width:36em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.steps>div{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:28px}
+.steps>div:nth-child(2){transform:translateY(22px);border-color:var(--violet)}
+.steps h3{font-size:24px;margin-bottom:8px}.steps p{color:var(--mute);font-size:16px}
+.plat{display:flex;gap:14px;flex-wrap:wrap}.plat div{border:2px solid var(--line);border-radius:18px;padding:18px 22px;background:var(--card)}
+.plat b{display:block;font-family:'Bricolage Grotesque';font-size:20px}.plat span{color:var(--mute);font-size:15px}
+.tog{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px;margin-bottom:28px}
+.tog button{border:0;background:none;padding:10px 22px;border-radius:999px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tog em{font-style:normal;color:var(--coral);margin-left:6px;font-size:14px}
+.plans{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:stretch}
+.plan{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:34px}
+.plan.main{background:var(--violet);color:#fff;border-color:var(--violet)}
+.price{font:800 64px 'Bricolage Grotesque';letter-spacing:-.04em}.price small{font:500 17px 'DM Sans';opacity:.75}
+.plan ul{list-style:none;padding:0;margin:18px 0 26px}.plan li{padding:5px 0}.plan li:before{content:"✓  ";font-weight:700}
+.plan.main .btn{background:var(--lemon);color:#1a1446}
+.packs{display:grid;gap:10px;margin-top:16px}.packs button{display:flex;justify-content:space-between;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 18px;font:inherit;color:var(--ink);cursor:pointer;font-weight:700}
+.packs button:hover{border-color:var(--violet)}
+details{border-bottom:2px solid var(--line);padding:20px 0}summary{cursor:pointer;font:700 20px 'Bricolage Grotesque'}details p{color:var(--mute);margin-top:10px}
+.final{background:var(--ink);color:var(--bg);border-radius:36px;padding:70px 40px;text-align:center}
+.final h2{margin:0 auto 26px;color:#fff}footer{padding:40px 0;color:var(--mute);font-size:15px;text-align:center}
+@media(max-width:860px){.hero,.plans,.steps{grid-template-columns:1fr}.steps>div:nth-child(2){transform:none}.deck{height:500px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.res{display:grid;gap:14px}.r{display:grid;grid-template-columns:200px 1fr 1fr 240px;gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 26px}
+.r h3{font-size:22px}.r p{font-weight:700;color:var(--violet)}.b{position:relative;height:44px;border-radius:12px;background:var(--bg);overflow:hidden;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:14px}
+.b i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--line)}.b.hi i{background:var(--coral)}.b b{position:relative;color:var(--ink)}.b.hi b{color:#fff}
+@media(prefers-color-scheme:dark){.r p{color:var(--lemon)}}@media(max-width:860px){.r{grid-template-columns:1fr}}
+footer a{margin:0 6px}.k{position:relative;overflow:hidden;border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;flex:none;color:#fff;font:800 26px/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.k::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;right:-22%;top:-14%;background:var(--bl);opacity:.5}.k>*{position:relative}
+.k small{font:500 13px 'DM Sans',sans-serif;letter-spacing:0;opacity:.85}
+.k.a{background:linear-gradient(160deg,#5b3df5,#ff5c8a);--bl:#ffe14d}.k.b{background:#0b0a24;color:#7ff5ff;--bl:#5b3df5;box-shadow:inset 0 0 0 2px #7ff5ff66}
+.k.c{background:var(--lemon);color:#1a1446;--bl:#ff5c8a}.k.d{background:#f3ead8;color:#1a1446;font-family:Georgia,serif;--bl:#c9b8ff}
+.k.e{background:linear-gradient(160deg,#17b890,#5b3df5);--bl:#fff}.k.f{background:#fff;color:#5b3df5;--bl:#dcd7ff;box-shadow:inset 0 0 0 2px var(--line)}
+.k.g{background:linear-gradient(160deg,#ff9a5c,#ff5c8a);--bl:#5b3df5}.k.h{background:#1a1446;color:var(--lemon);--bl:#ff5c8a}
+.rail{display:flex;gap:16px;overflow-x:auto;padding:8px 24px 26px;scroll-snap-type:x mandatory;max-width:1168px;margin:auto}.rail .k{width:214px;height:268px;scroll-snap-align:start}
+.hooks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.hooks .k{aspect-ratio:4/5;font-size:26px}
+.mq{overflow:hidden;padding:10px 0 40px}.mq>div{display:flex;gap:18px;align-items:center;width:max-content;animation:mq 46s linear infinite}.mq .k{font-size:20px;padding:18px}
+@keyframes mq{to{transform:translateX(calc(-50% - 9px))}}.note{color:var(--mute);font-size:14px;margin-top:14px}
+@media(max-width:860px){.hooks{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq>div{animation:none}}
+.nl{display:flex;align-items:center;gap:22px}.nl a:not(.btn){text-decoration:none;font-weight:700}.nl a:not(.btn):hover{color:var(--coral)}
+.vis{background:var(--bg);border-radius:14px;padding:14px;margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:112px}
+.vis .u{flex:1 1 100%;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vis .c{padding:5px 11px;border-radius:999px;border:2px solid var(--line);font-size:13px;font-weight:700;background:var(--card)}.vis .c.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vis .d{width:20px;height:20px;border-radius:50%}.vis .k{padding:9px;font-size:12px;border-radius:12px}.vis .k small{font-size:9px}.vis .k::before{display:none}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:64px}.more h3{font-size:22px;margin-bottom:6px}.more p{color:var(--mute);font-size:16px}
+.pl3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.pl3>div{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px}
+.pv{height:300px;border-radius:18px;background:var(--bg);display:grid;place-items:center}.pv .k{width:var(--w);aspect-ratio:var(--r);padding:16px;font-size:22px;box-shadow:0 18px 40px -16px rgba(40,20,140,.5)}
+.pl3 h3{font-size:26px;margin:18px 0 2px}.pl3 .rt{font-weight:700;color:var(--coral)}.pl3 p{color:var(--mute);font-size:16px;margin-top:8px}.pl3 ul{margin:12px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+.ang{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:44px}.ang>div{border-left:4px solid var(--coral);padding:2px 0 2px 14px}.ang h3{font-size:20px;margin-bottom:4px}.ang p{color:var(--mute);font-size:15px;line-height:1.5}.ang em{display:block;margin-top:8px;font-size:14px;font-style:normal;font-weight:700}
+@media(max-width:860px){.more,.pl3{grid-template-columns:1fr}.ang{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.nl a:not(.btn){display:none}}
+.show{display:grid;gap:22px}.app{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:30px;padding:26px;overflow:hidden}
+.app .ico{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font:800 30px 'Bricolage Grotesque',sans-serif;color:#fff}
+.app h3{font-size:28px;margin:14px 0 4px}.app p{color:var(--mute);font-size:16px}.app .tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.app .tags span{border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}.app .tags .st{background:var(--lemon);color:#1a1446;border-color:var(--lemon)}
+.app a.v{font-weight:700;text-decoration:underline;text-decoration-color:var(--coral);text-underline-offset:4px}
+.app .row{display:flex;gap:14px;overflow-x:auto;padding:14px 6px 20px;align-items:center}.app .row .k{width:176px;height:220px;font-size:20px;padding:16px}
+.app .row .hk{height:252px;width:190px;background:var(--lemon);color:#1a1446;transform:rotate(3deg);box-shadow:0 18px 36px -14px rgba(40,20,140,.5)}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.deck{}.hero>div:first-child{position:relative;z-index:2}
+.k .ill,.s .ill{flex:1;min-height:0;width:100%;margin:8px 0;opacity:.92}.vis .k .ill{display:none}
+.app .rows{min-width:0;display:grid;gap:6px}
+.gal{padding-top:0}.gal:empty{display:none}
+.shot{flex:none;margin:0}
+.shot img{display:block;width:176px;height:220px;object-fit:cover;border-radius:24px;border:2px solid var(--line);box-shadow:0 14px 30px -16px rgba(40,20,140,.45)}
+.rail .shot{flex:none;width:214px;height:268px;margin:0;scroll-snap-align:start}
+.rail .shot img{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px;border:2px solid var(--line);box-shadow:0 14px 30px -16px rgba(40,20,140,.45)}
+.hero{position:relative;isolation:isolate}.hero h1{font-size:clamp(40px,5vw,66px)}
+.hero:before{content:"";position:absolute;inset:0 -10%;z-index:-1;background:radial-gradient(circle,var(--line) 1.4px,transparent 1.6px) 0 0/26px 26px;-webkit-mask:radial-gradient(ellipse at 70% 40%,#000 0,transparent 70%);mask:radial-gradient(ellipse at 70% 40%,#000 0,transparent 70%)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;font-size:14px;font-weight:700;margin-bottom:22px}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%,100%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
+.hl{background:linear-gradient(transparent 62%,rgba(255,92,138,.35) 62%);padding:0 .08em}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;color:var(--mute);font-size:15px}
+.trust span:before{content:"✓";color:#16a34a;font-weight:800;margin-right:7px}
+.gchip{position:absolute;z-index:10;pointer-events:none;background:var(--card);border:2px solid #bbf7d0;border-radius:18px;padding:12px 16px;min-width:170px;display:grid;gap:2px;box-shadow:0 18px 36px -16px rgba(22,163,74,.45);animation:bob 5s ease-in-out infinite;color:#16a34a}
+.gchip small{font-size:12px;color:var(--mute);font-weight:700}.gchip b{font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.gchip em{font-style:normal;font-size:12px;color:var(--mute)}.gchip svg{width:100%;height:28px;margin-top:4px}
+.gchip .tag{position:absolute;top:-10px;right:12px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
+.gchip.g1{left:-6%;top:4%}.gchip.g2{right:-3%;bottom:12%;animation-delay:-2.5s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-color-scheme:dark){.gchip{border-color:rgba(34,197,94,.45);color:#4ade80}}
+@media(prefers-reduced-motion:reduce){.gchip,.eyebrow i{animation:none}}
+@media(max-width:860px){.gchip{min-width:140px;padding:9px 12px}.gchip b{font-size:24px}.gchip.g1{left:0}.gchip.g2{right:0}}
+::selection{background:var(--coral);color:#fff}
+.btn.go:after{content:"→";margin-left:8px;display:inline-block;transition:transform .2s}.btn.go:hover:after{transform:translateX(4px)}
+.pl3>div,.app,.rail .k,.hooks .k{transition:transform .25s,box-shadow .25s}
+.pl3>div:hover,.app:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(40,20,140,.4)}.rail .k:hover,.hooks .k:hover{transform:translateY(-6px) rotate(-1deg)}
+</style></head><body>
+<div class="wrap"><nav><a class="logo" href="#">App<i>Carousel</i></a><span class="nl"><a href="#how">How it works</a><a href="#examples">Examples</a><a href="#showcase">Apps</a><a href="#pricing">Pricing</a><a class="btn" href="/app.html">Sign in</a></span></nav>
+<header class="hero">
+<div>
+<span class="eyebrow"><i></i>AI carousel &amp; hook maker for app developers</span>
+<h1>Turn your app link into <span class="hl">scroll-stopping</span> carousels.</h1>
+<p>Paste your App Store or Google Play link. AppCarousel designs ready-to-post carousels and hook posts for TikTok, Instagram and X, in about a minute.</p>
+<div class="cta"><a class="btn go" href="/app.html?mode=signup">Make my first carousel</a><a class="btn alt" href="#how">See how it works</a></div>
+<div class="trust"><span>No design skills needed</span><span>App Store &amp; Google Play links</span><span>TikTok, Instagram, X</span></div>
+<small>Plans start at $19 a month. Cancel any time.</small></div>
+<div class="deck" id="deck" aria-label="Example carousel, swipe or click to change slide">
+<div class="s">Your app, in 5 swipes.<span>Slide 1 · Hook</span></div>
+<div class="s">Tired of ads that look like ads?<span>Slide 2 · Problem</span></div>
+<div class="s">One link. Zero design tools.<span>Slide 3 · Feature</span></div>
+<div class="s">Match your brand colors.<span>Slide 4 · Feature</span></div>
+<div class="s">Download it today.<span>Slide 5 · Call to action</span></div>
+<div class="gchip g1" id="g1"></div><div class="gchip g2" id="g2"></div>
+<div class="dots" id="dots"></div></div></header></div>
+
+<section id="examples"><div class="wrap"><h2>A complete carousel from one link.</h2><p class="sub">AppCarousel writes and designs every slide in the order that keeps people swiping: hook, problem, features, proof and a call to action.</p></div><div class="rail" id="rail"></div><div class="rail" id="rail2"></div><div class="wrap"><p class="note">Mockups of the kinds of slides AppCarousel creates.</p></div></section>
+<section id="how"><div class="wrap"><h2>From store link to finished carousel.</h2><p class="sub">AppCarousel reads your listing, so you never write a brief. Three steps, no design tools and no prompts to write.</p>
+<div class="steps">
+<div><h3>Paste your link</h3><p>Drop in your App Store or Google Play link. We read your app’s name and description from the listing and use them to write the copy for every slide.</p>
+<div class="vis"><div class="u">https://apps.apple.com/app/your-app</div><span class="c on">Name</span><span class="c on">Description</span></div></div>
+<div><h3>Pick the look</h3><p>Choose carousel or hook post, a platform, a visual style and a tone. Add a brand color and a short note if you want to highlight a feature.</p>
+<div class="vis"><span class="c on">Carousel</span><span class="c">Hook</span><span class="c on">Instagram</span><span class="c">Bold gradient</span><span class="c">Witty</span><span class="d" style="background:#5b3df5"></span><span class="d" style="background:#ff5c8a"></span><span class="d" style="background:#ffe14d"></span></div></div>
+<div><h3>Download and post</h3><p>Slides come out in a matching style and the right ratio for the feed. Download each one as an image and upload it. Any slide that fails is refunded.</p>
+<div class="vis"><div class="k a" style="width:70px;height:88px"><small>1</small><span>Hook</span></div><div class="k c" style="width:70px;height:88px"><small>2</small><span>Problem</span></div><div class="k e" style="width:70px;height:88px"><small>3</small><span>Feature</span></div><div class="k h" style="width:70px;height:88px"><small>4</small><span>Call to action</span></div></div></div></div>
+<div class="more"><div><h3>Copy that fits each slide</h3><p>Every carousel follows a story order: hook, problem, features, proof and call to action, with short lines written in the tone you choose.</p></div>
+<div><h3>One look from first slide to last</h3><p>Style, color and tone are shared across the whole set, so the carousel reads as one piece instead of a pile of separate images.</p></div>
+<div><h3>Nothing to learn</h3><p>No templates to fill in and no prompts to write. If you don’t like a result, change one option and generate again.</p></div></div></div></section>
+
+<section><div class="wrap"><h2>Hook posts that stop the thumb.</h2><p class="sub">A hook post is one image built around one bold line. It is the quickest way to test what makes people stop on your app. Pick an angle, generate up to three variants and post the ones you like best.</p>
+<div class="hooks" id="hooks"></div><p class="note">Mockups of the kinds of hook posts AppCarousel creates.</p>
+<div class="ang"><div><h3>Curious question</h3><p>Opens a loop in the viewer’s mind that only your app can close.</p><em>“Why do budgets die by March?”</em></div><div><h3>POV</h3><p>Puts the viewer inside a moment they already know.</p><em>“POV: lunch logs itself now.”</em></div><div><h3>Bold claim</h3><p>A strong statement that earns a second look.</p><em>“I deleted 4 apps. Kept this one.”</em></div><div><h3>Pain point</h3><p>Names a frustration so well that people tap to see the fix.</p><em>“Still sorting photos by hand?”</em></div><div><h3>Stop scrolling</h3><p>A direct pattern interrupt aimed at one kind of person.</p><em>“Stop scrolling if you forget birthdays.”</em></div></div>
+<p class="sub" style="margin:36px 0 0">Not sure which angle fits? Choose Mix of angles and every variant gets a different one. Each variant costs one credit.</p></div></section>
+<section><div class="wrap"><h2>Sized right for every feed.</h2><p class="sub">Each platform rewards a different shape. AppCarousel generates every slide at the ratio that fits, so nothing gets cropped, stretched or hidden behind the interface.</p>
+<div class="pl3"><div><div class="pv"><div class="k a" style="--w:140px;--r:9/16"><small>TikTok</small><span>Your app, in 5 swipes.</span></div></div><h3>TikTok</h3><span class="rt">9:16 · full-screen vertical</span><p>Photo carousels fill the whole phone, so one big idea per slide works best. Text stays large and away from the edges.</p><ul><li>Short lines you can read in a second</li><li>Safe margins around every headline</li></ul></div><div><div class="pv"><div class="k g" style="--w:190px;--r:4/5"><small>Instagram</small><span>Your app, in 5 swipes.</span></div></div><h3>Instagram</h3><span class="rt">4:5 · portrait</span><p>Portrait posts take up more of the feed than square ones and swipe smoothly from slide to slide. A good fit for carousels that tell a story.</p><ul><li>The same look across every slide</li><li>A clear call to action on the last one</li></ul></div><div><div class="pv"><div class="k e" style="--w:270px;--r:16/9"><small>X</small><span>Your app, in 5 swipes.</span></div></div><h3>X</h3><span class="rt">16:9 · landscape</span><p>Landscape images preview cleanly in the timeline. They suit a single hook post or a short feature highlight.</p><ul><li>One message per image</li><li>Headlines that stay readable when small</li></ul></div></div>
+<p class="note">One message, three ratios. Mockups of the kinds of images AppCarousel creates.</p></div></section>
+
+<section id="showcase"><div class="wrap"><h2>Apps that post more, grow more.</h2><p class="sub">Three real App Store apps, introduced the AppCarousel way. Each one shows the kind of carousel and hook post AppCarousel builds from a single store link.</p>
+ <div class="show" id="show"></div><p class="note">Slide copy is written for illustration and is not actual generated output.</p></div></section>
+ <section id="pricing"><div class="wrap"><h2>One credit, one slide.</h2><p class="sub">Subscribe for a monthly credit allowance, or top up whenever you need more.</p>
+<div class="tog" role="group" aria-label="Billing period"><button id="m" aria-pressed="true">Monthly</button><button id="y" aria-pressed="false">Yearly<em>2 months free</em></button></div>
+<div class="plans"><div class="plan main"><h3>Pro</h3><div class="price"><span id="pr">$19</span><small id="pp"> / month</small></div>
+<ul><li id="cr">100 credits every month</li><li>All platforms, styles and tones</li><li>Auto-fill from your store link</li><li>Failed slides are refunded</li></ul>
+<button class="btn" data-buy="monthly" id="buy">Start with Pro</button></div>
+<div class="plan"><h3>Credit packs</h3><p style="color:var(--mute)">No subscription. Credits never expire.</p>
+<div class="packs"><button data-buy="pack10"><span>10 credits</span><span>$5</span></button><button data-buy="pack50"><span>50 credits</span><span>$19</span></button><button data-buy="pack100"><span>100 credits</span><span>$29</span></button></div></div></div></div></section>
+
+<section><div class="wrap"><h2>Questions, answered.</h2><div style="margin-top:30px">
+<details><summary>How many credits does a carousel cost?</summary><p>One credit per slide. A 5-slide carousel costs 5 credits.</p></details>
+<details><summary>What if a slide fails to generate?</summary><p>Credits for failed slides go back to your balance automatically.</p></details>
+<details><summary>Can I cancel my subscription?</summary><p>Yes, any time from your Lemon Squeezy receipt. You keep your credits until the period ends.</p></details>
+<details><summary>Do I own the images?</summary><p>Yes. Use them in your ads and posts however you like.</p></details><details><summary>Do I need design skills or design software?</summary><p>No. AppCarousel writes the copy, designs every slide and keeps the look consistent. You only paste a link and choose a style.</p></details><details><summary>Which app stores and links work?</summary><p>App Store and Google Play links work best because we read your listing automatically. Any public page that describes your app also works.</p></details><details><summary>Can I match my brand colors?</summary><p>Yes. Add a brand color or describe a color theme before you generate, and every slide follows it.</p></details><details><summary>What happens to unused credits?</summary><p>Credits from packs never expire. Subscription credits renew with each billing period.</p></details><details><summary>What is a hook post?</summary><p>A hook post is a single scroll-stopping image built around one punchy line, like a curious question, a POV or a bold claim. Pick Hook instead of Carousel, choose an angle, and get 1 to 3 variants at 1 credit each.</p></details><details><summary>Can I regenerate a carousel I don't like?</summary><p>Yes. Change a style, tone or note and generate again. Each new carousel uses credits, so try a 3-slide draft first.</p></details></div></div></section>
+
+<section style="padding-bottom:20px"><div class="wrap"><h2>Six styles. Any brand.</h2><p class="sub">Minimal, neon, playful, editorial and more, in any ratio you need.</p></div><div class="mq" aria-label="Examples of AppCarousel styles"><div id="mq"></div></div></section>
+<div class="wrap"><div class="final"><h2>Your next post is five swipes away.</h2><a class="btn" style="background:var(--lemon);color:#1a1446" href="/app.html?mode=signup">Start creating</a></div><footer>© AppCarousel. Payments by Lemon Squeezy. · <a href="/legal.html#terms">Terms</a> · <a href="/legal.html#privacy">Privacy</a> · <a href="/legal.html#refunds">Refunds</a></footer></div>
+<script>
+const cards=[...document.querySelectorAll('.s')],dots=document.getElementById('dots');let i=0,timer;
+cards.forEach(()=>dots.append(document.createElement('b')));
+function render(){cards.forEach((c,k)=>{const d=((k-i)+cards.length)%cards.length,o=d>2&&d<cards.length-1;
+c.style.transform=d===0?'none':d===cards.length-1?'translateX(-52%) rotate(-12deg) scale(.88)':`translateX(${d*34}%) rotate(${d*5}deg) scale(${1-d*.06})`;
+c.style.opacity=o?0:1;c.style.zIndex=cards.length-d});[...dots.children].forEach((b,k)=>b.className=k===i?'on':'')}
+const go=n=>{i=(i+n+cards.length)%cards.length;render();clearInterval(timer);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>go(1),3200)};
+const deck=document.getElementById('deck');let x0=null;
+deck.addEventListener('pointerdown',e=>x0=e.clientX);
+deck.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;go(Math.abs(dx)<20?1:dx<0?1:-1);x0=null});
+go(0);
+// pricing
+let yearly=false;const $=id=>document.getElementById(id);
+function setBilling(v){yearly=v;$('m').setAttribute('aria-pressed',!v);$('y').setAttribute('aria-pressed',v);
+$('pr').textContent=v?'$190':'$19';$('pp').textContent=v?' / year':' / month';
+$('cr').textContent=v?'1000 credits per year, up front':'100 credits every month';$('buy').dataset.buy=v?'yearly':'monthly'}
+$('m').onclick=()=>setBilling(false);$('y').onclick=()=>setBilling(true);
+document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',async()=>{
+ const token=localStorage.getItem('token');if(!token){location.href='/app.html?next='+b.dataset.buy;return}
+ const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({product:b.dataset.buy})});
+ const j=await r.json();j.url?location.href=j.url:alert(j.error)}));
+const D=(a,f)=>a.map(f).join('');
+const IC={"swipe": "<rect x=\"30\" y=\"18\" width=\"46\" height=\"62\" rx=\"8\" opacity=\".25\"/><rect x=\"22\" y=\"24\" width=\"46\" height=\"62\" rx=\"8\" opacity=\".5\"/><rect x=\"14\" y=\"30\" width=\"46\" height=\"62\" rx=\"8\"/><path d=\"M68 88h24m0 0-8-8m8 8-8 8\" stroke=\"currentColor\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "skip": "<rect x=\"28\" y=\"8\" width=\"44\" height=\"84\" rx=\"10\" opacity=\".3\"/><path d=\"M38 36l15 12-15 12z\"/><rect x=\"58\" y=\"36\" width=\"5\" height=\"24\" rx=\"2\"/>", "link": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"9\" stroke-linecap=\"round\"><path d=\"M42 58a14 14 0 0 1 0-20l10-10a14 14 0 0 1 20 20l-5 5\"/><path d=\"M58 42a14 14 0 0 1 0 20L48 72a14 14 0 0 1-20-20l5-5\"/></g>", "palette": "<path d=\"M50 10a40 40 0 1 0 0 80c8 0 10-6 7-11s0-10 8-10h10a15 15 0 0 0 15-15C90 28 72 10 50 10z\" opacity=\".3\"/><circle cx=\"30\" cy=\"48\" r=\"7\"/><circle cx=\"45\" cy=\"26\" r=\"7\"/><circle cx=\"68\" cy=\"30\" r=\"7\"/>", "download": "<rect x=\"22\" y=\"10\" width=\"56\" height=\"80\" rx=\"12\" opacity=\".3\"/><path d=\"M50 28v28m0 0-12-12m12 12 12-12M36 72h28\" stroke=\"currentColor\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "chart": "<rect x=\"14\" y=\"58\" width=\"16\" height=\"32\" rx=\"4\" opacity=\".4\"/><rect x=\"42\" y=\"38\" width=\"16\" height=\"52\" rx=\"4\" opacity=\".7\"/><rect x=\"70\" y=\"14\" width=\"16\" height=\"76\" rx=\"4\"/>", "coins": "<ellipse cx=\"50\" cy=\"74\" rx=\"32\" ry=\"11\" opacity=\".3\"/><ellipse cx=\"50\" cy=\"56\" rx=\"32\" ry=\"11\" opacity=\".55\"/><ellipse cx=\"50\" cy=\"38\" rx=\"32\" ry=\"11\"/>", "plate": "<circle cx=\"50\" cy=\"50\" r=\"40\" opacity=\".3\"/><circle cx=\"50\" cy=\"50\" r=\"24\"/><path d=\"M8 20v24M14 20v24M20 20v24\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".6\"/>", "phonegrid": "<rect x=\"26\" y=\"8\" width=\"48\" height=\"84\" rx=\"10\" opacity=\".3\"/><rect x=\"34\" y=\"20\" width=\"14\" height=\"14\" rx=\"4\"/><rect x=\"52\" y=\"20\" width=\"14\" height=\"14\" rx=\"4\" opacity=\".5\"/><rect x=\"34\" y=\"40\" width=\"14\" height=\"14\" rx=\"4\" opacity=\".5\"/><rect x=\"52\" y=\"40\" width=\"14\" height=\"14\" rx=\"4\"/><rect x=\"34\" y=\"60\" width=\"14\" height=\"14\" rx=\"4\"/>", "photos": "<rect x=\"10\" y=\"18\" width=\"80\" height=\"64\" rx=\"9\" opacity=\".3\"/><path d=\"M10 72l24-26 16 16 12-10 28 22v4a9 9 0 0 1-9 9H19a9 9 0 0 1-9-9z\"/><circle cx=\"68\" cy=\"38\" r=\"8\"/>", "cake": "<rect x=\"18\" y=\"54\" width=\"64\" height=\"32\" rx=\"7\" opacity=\".4\"/><rect x=\"18\" y=\"54\" width=\"64\" height=\"13\" rx=\"6\"/><rect x=\"47\" y=\"28\" width=\"6\" height=\"22\" rx=\"3\"/><path d=\"M50 10c7 6 7 11 0 15-7-4-7-9 0-15z\"/>", "plant": "<ellipse cx=\"36\" cy=\"38\" rx=\"10\" ry=\"22\" transform=\"rotate(-35 36 38)\"/><ellipse cx=\"64\" cy=\"34\" rx=\"10\" ry=\"24\" transform=\"rotate(35 64 34)\"/><path d=\"M28 64h44l-6 26H34z\" opacity=\".5\"/>", "yard": "<circle cx=\"32\" cy=\"40\" r=\"21\"/><circle cx=\"65\" cy=\"33\" r=\"25\" opacity=\".6\"/><rect x=\"29\" y=\"56\" width=\"6\" height=\"26\" rx=\"3\" opacity=\".5\"/><rect x=\"62\" y=\"54\" width=\"7\" height=\"28\" rx=\"3\" opacity=\".5\"/><rect x=\"6\" y=\"82\" width=\"88\" height=\"9\" rx=\"4\"/>", "hair": "<ellipse cx=\"50\" cy=\"62\" rx=\"24\" ry=\"28\" opacity=\".35\"/><path d=\"M22 56C20 20 80 20 78 56c-6-14-18-20-28-20s-22 6-28 20z\"/><path d=\"M82 14l3 9 9 3-9 3-3 9-3-9-9-3 9-3z\" opacity=\".7\"/>", "car": "<path d=\"M8 64l9-22a11 11 0 0 1 10-7h46a11 11 0 0 1 10 7l9 22v14H8z\" opacity=\".35\"/><path d=\"M27 42h46l7 18H20z\"/><circle cx=\"28\" cy=\"78\" r=\"11\"/><circle cx=\"72\" cy=\"78\" r=\"11\"/>", "sparkles": "<path d=\"M44 10l9 28 28 9-28 9-9 28-9-28-28-9 28-9z\"/><path d=\"M82 62l3 10 10 3-10 3-3 10-3-10-10-3 10-3z\" opacity=\".6\"/>", "chat": "<path d=\"M14 14h72a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H50L30 88V68H14a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z\"/><rect x=\"20\" y=\"30\" width=\"48\" height=\"6\" rx=\"3\" opacity=\".4\"/><rect x=\"20\" y=\"44\" width=\"30\" height=\"6\" rx=\"3\" opacity=\".4\"/>", "checklist": "<rect x=\"18\" y=\"8\" width=\"64\" height=\"84\" rx=\"10\" opacity=\".3\"/><path d=\"M30 34l6 6 10-12M30 62l6 6 10-12\" stroke=\"currentColor\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"54\" y=\"34\" width=\"18\" height=\"5\" rx=\"2\"/><rect x=\"54\" y=\"62\" width=\"18\" height=\"5\" rx=\"2\"/>", "wheel": "<circle cx=\"50\" cy=\"50\" r=\"40\" opacity=\".35\"/><circle cx=\"50\" cy=\"50\" r=\"12\"/><path d=\"M50 14v24M50 62v24M14 50h24M62 50h24\" stroke=\"currentColor\" stroke-width=\"7\" stroke-linecap=\"round\"/>", "clock": "<circle cx=\"50\" cy=\"50\" r=\"40\" opacity=\".3\"/><path d=\"M50 24v28l17 10\" stroke=\"currentColor\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "camera": "<rect x=\"8\" y=\"28\" width=\"84\" height=\"56\" rx=\"11\" opacity=\".4\"/><circle cx=\"50\" cy=\"56\" r=\"17\"/><rect x=\"34\" y=\"14\" width=\"26\" height=\"14\" rx=\"5\"/>"};
+const ill=k=>`<svg class="ill" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">${IC[k]||IC.sparkles}</svg>`;
+const card=(c,r,t,ic,st='')=>`<div class="k ${c}" ${st}><small>${r}</small>${ill(ic)}<span>${t}</span></div>`;
+const story=[["Hook", "Your app, in 5 swipes.", "a", "swipe"], ["Problem", "Ads that look like ads get skipped.", "b", "skip"], ["Feature", "One link. Zero design tools.", "c", "link"], ["Feature", "Every slide matches your brand.", "e", "palette"], ["Feature", "Sized for each feed.", "f", "phonegrid"], ["Proof", "Post daily without a designer.", "h", "chart"], ["Call to action", "Download it today.", "g", "download"]];
+document.getElementById('rail').innerHTML=D(story,([r,t,k,ic],i)=>card(k,`${i+1} · ${r}`,t,ic));
+document.getElementById('rail2').innerHTML=D([1,2,6,7,8,11,12],n=>`<figure class="shot"><img src="img/rsm${n}.webp" alt="Example slide ${n}" loading="lazy" onerror="this.parentNode.remove()"></figure>`);
+document.getElementById('hooks').innerHTML=D([["Curious question", "Why do budgets die by March?", "b", "coins"], ["POV", "POV: lunch logs itself now.", "c", "plate"], ["Bold claim", "I deleted 4 apps. Kept this one.", "a", "phonegrid"], ["Pain point", "Still sorting photos by hand?", "d", "photos"], ["Stop scrolling", "Stop scrolling if you forget birthdays.", "h", "cake"], ["Curious question", "What if your phone could name that plant?", "e", "plant"], ["POV", "POV: you finally stick to the plan.", "g", "checklist"], ["Bold claim", "The one language app I opened twice.", "f", "chat"]],([r,t,k,ic])=>card(k,r,t,ic));
+const sty=[["Clean minimal", "Less noise. More app.", "f", 170, 212, "sparkles"], ["Bold gradient", "Make them stop.", "a", 130, 230, "swipe"], ["Dark neon", "After dark, on brand.", "b", 280, 158, "camera"], ["Playful", "Fun sells.", "c", 170, 212, "palette"], ["Editorial", "Say it like a magazine.", "d", 130, 230, "chat"], ["Fresh mint", "Calm, clear, clean.", "e", 280, 158, "plant"], ["Warm pop", "Hello, sunshine.", "g", 170, 212, "download"], ["Ink and lemon", "Bold on purpose.", "h", 130, 230, "clock"]];
+const m=D(sty,([s,t,k,w,hh,ic])=>card(k,s,t,ic,`style="width:${w}px;height:${hh}px"`));
+document.getElementById('mq').innerHTML=m+m.replace(/class="k/g,'aria-hidden="true" class="k');
+const apps=[
+  {
+    "n": "Garden AI Designer & Planner",
+    "t": "Backyard Landscape Design Plan",
+    "c": "Lifestyle · 13 languages",
+    "u": "https://apps.apple.com/us/app/garden-ai-designer-planner/id6782865332",
+    "m": "G",
+    "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f2/a1/3e/f2a13e9a-431d-26cb-bf5c-ee9ca37712a4/Placeholder.mill/400x400Icon.ApSiOS01-75.webp",
+    "g": ["#0b6b4b", "#1fae78"],
+    "bl": "#ffe14d",
+    "s": [["Hook", "Your yard, redesigned in seconds.", "yard"], ["Feature", "Snap a photo. Pick a style.", "camera"], ["Feature", "Zen, tropical, modern or Mediterranean.", "plant"], ["Call to action", "Plan it before you spend a dime.", "checklist"]],
+    "h": ["Curious question", "Still staring at that messy yard?", "yard"],
+    "st": null
+  },
+  {
+    "n": "AI Hair Style Changer: Try On",
+    "t": "Hair Color Filter & Beard Edit",
+    "c": "Entertainment · 12 languages",
+    "u": "https://apps.apple.com/us/app/ai-hair-style-changer-try-on/id6755359940",
+    "m": "H",
+    "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/92/17/20/921720d4-d4d3-2b29-3fbf-3b610c588060/Placeholder.mill/400x400Icon.ApSiOS01-75.webp",
+    "g": ["#5b3df5", "#ff5c8a"],
+    "bl": "#ffe14d",
+    "s": [["Hook", "Try the haircut before the salon.", "hair"], ["Feature", "Styles, colors and beards on your own photo.", "palette"], ["Feature", "Meet your future self with Time Machine.", "clock"], ["Call to action", "Find the look that fits your face.", "sparkles"]],
+    "h": ["POV", "POV: you finally know which cut suits you.", "hair"],
+    "st": null
+  },
+  {
+    "n": "AI Car Tuning & Modify Design",
+    "t": "Customize rims, paint & body",
+    "c": "Car design",
+    "u": "https://apps.apple.com/us/app/ai-car-tuning-modify-design/id6757122835",
+    "m": "C",
+    "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a3/b8/1d/a3b81d1a-c210-a6ab-72c8-8b7aeaa37dd1/Placeholder.mill/400x400Icon.ApSiOS01-75.webp",
+    "g": ["#14112e", "#3b2f9e"],
+    "bl": "#ff8a3d",
+    "s": [["Hook", "Your car, redesigned with AI.", "car"], ["Feature", "Customize rims, paint and body.", "wheel"], ["Feature", "Preview every mod before you commit.", "sparkles"], ["Call to action", "Design your dream car today.", "car"]],
+    "h": ["Curious question", "Which rims would you pick?", "wheel"],
+    "st": null
+  }
+];
+// Add real growth numbers later, e.g. st:"+120% installs", and they will appear as a highlighted tag.
+// Local slides: put the files in public/img/. Each inner array = one app (same order as `apps`).
+const SHOTS=[[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15]];
+document.getElementById('show').innerHTML=D(apps,(a,ix)=>`<div class="app"><div><div class="ico" style="background:linear-gradient(160deg,${a.g[0]},${a.g[1]});border-radius:14px;overflow:hidden">${a.img?`<img src="${a.img}" alt="${a.n}" style="width:100%;height:100%;object-fit:cover;display:block">`:a.m}</div><h3>${a.n}</h3><p>${a.t}</p><div class="tags"><span>${a.c}</span>${a.st?`<span class="st">${a.st}</span>`:''}</div><a class="v" href="${a.u}" target="_blank" rel="noopener">View on the App Store</a></div>
+<div class="rows"><div class="row">${D(a.s,([r,t,ic],i)=>card('',`${i+1} · ${r}`,t,ic,`style="background:linear-gradient(${150+i*12}deg,${a.g[0]},${a.g[1]});color:#fff;--bl:${a.bl}"`))}${card('hk',a.h[0],a.h[1],a.h[2],`style="--bl:${a.g[1]}"`)}</div>
+<div class="row gal">${D(SHOTS[ix]||[],n=>`<figure class="shot"><img src="img/rsm${n}.webp" alt="${a.n}, slide ${n}" loading="lazy" onerror="this.parentNode.remove()"></figure>`)}</div></div></div>`);
+document.querySelectorAll('.s').forEach((c,i)=>c.querySelector('span').insertAdjacentHTML('beforebegin',ill(['swipe','skip','link','palette','download'][i])));
+document.querySelectorAll('.pv .k').forEach(c=>c.querySelector('span').insertAdjacentHTML('beforebegin',ill('swipe')));
+const SAMPLE_DATA=true; // set to false once these are real customer results
+const GROWTH=[{label:'Monthly installs',value:'+128%',note:'90 days after posting weekly',pts:[3,4,4,6,8,9,13]},{label:'Monthly revenue',value:'+94%',note:'same apps, same period',pts:[5,5,6,7,8,10,12]}];
+GROWTH.forEach((g,i)=>{const mx=Math.max(...g.pts),mn=Math.min(...g.pts),p=g.pts.map((v,k)=>`${(k/(g.pts.length-1)*100).toFixed(1)},${(26-(v-mn)/(mx-mn||1)*24).toFixed(1)}`).join(' ');
+document.getElementById('g'+(i+1)).innerHTML=`${SAMPLE_DATA?'<span class="tag">Sample</span>':''}<small>${g.label}</small><b>${g.value}</b><svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><em>${g.note}</em>`});
+</script></body></html>
