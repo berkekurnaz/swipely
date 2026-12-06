@@ -107,11 +107,17 @@ app.use(express.json({ limit: '1mb' }));
 app.use('/api/', rateLimit({ windowMs: 60_000, max: 60 }));
 app.use('/api/auth/', rateLimit({ windowMs: 15 * 60_000, max: 40, standardHeaders: true, legacyHeaders: false }));
 const strict = rateLimit({ windowMs: 15 * 60_000, max: 10, standardHeaders: true, legacyHeaders: false }); // password-sensitive routes
+// ---- Blog (content/blog/*.md) ----
+const blog = require('./blog');
+app.get('/blog', (req, res) => res.send(blog.index()));
+app.get('/blog/rss.xml', (req, res) => res.type('application/rss+xml').send(blog.rss()));
+app.get('/blog/:slug', (req, res) => { const h = blog.post(req.params.slug); h ? res.send(h) : res.status(404).send(blog.notFound()); });
+
 // ---- SEO: robots.txt and sitemap.xml (built from BASE_URL) ----
 const PUBLIC_PAGES = [['/', 'weekly', '1.0'], ['/legal.html', 'yearly', '0.3']]; // add new public pages (blog, features...) here
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /generated/\n\nSitemap: ${E.BASE_URL}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  PUBLIC_PAGES.map(([p, f, pr]) => `  <url><loc>${E.BASE_URL}${p}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`).join('\n') + `\n</urlset>\n`));
+  [...PUBLIC_PAGES, ...blog.urls()].map(([p, f, pr, last]) => `  <url><loc>${E.BASE_URL}${p}</loc>${last ? `<lastmod>${last}</lastmod>` : ''}<changefreq>${f}</changefreq><priority>${pr}</priority></url>`).join('\n') + `\n</urlset>\n`));
 app.use('/generated', express.static(path.join(__dirname, 'generated')));
 app.use(express.static(path.join(__dirname, 'public')));
 
